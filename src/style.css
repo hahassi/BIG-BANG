@@ -1,0 +1,192 @@
+:root {
+  --bg: #080b16;
+  --surface: #111827;
+  --primary: #818cf8;
+  --secondary: #38bdf8;
+  --accent: #f5c76b;
+  --text: #f1f5f9;
+  --muted: rgba(241, 245, 249, 0.5);
+  --line: rgba(129, 140, 248, 0.18);
+  --danger: #fb7185;
+  --font: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* 게임 영역 높이: 화면 안에 들어오도록 */
+  --stage-h: min(calc(100vh - 150px), 760px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background:
+    radial-gradient(1200px 700px at 50% 120%, rgba(129, 140, 248, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+.layout {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'brand brand brand' 'left stage right';
+  column-gap: 36px;
+  padding: 22px 24px 24px;
+  align-items: start;
+}
+
+.brand { grid-area: brand; text-align: center; margin-bottom: 18px; }
+.brand h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  text-shadow: 0 0 24px rgba(129, 140, 248, 0.55);
+}
+.brand p { font-size: 11px; letter-spacing: 0.5em; margin-right: -0.5em; color: var(--muted); margin-top: 4px; }
+
+.label { display: block; font-size: 11px; letter-spacing: 0.28em; color: var(--muted); }
+
+.panel { display: flex; flex-direction: column; gap: 22px; padding-top: 6px; }
+.panel-left { grid-area: left; justify-self: end; align-items: flex-end; text-align: right; width: 180px; }
+.panel-right { grid-area: right; justify-self: start; width: 200px; }
+
+.stat .value {
+  display: block;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(129, 140, 248, 0.35);
+}
+.stat .value-sm { font-size: 24px; color: var(--accent); text-shadow: 0 0 14px rgba(245, 199, 107, 0.3); }
+.value.bump { animation: bump 0.28s ease-out; }
+@keyframes bump { 40% { transform: scale(1.12); color: var(--accent); } }
+
+.btn {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--text);
+  background: rgba(17, 24, 39, 0.6);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 20px 10px 24px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+.btn:hover { border-color: var(--primary); box-shadow: 0 0 18px rgba(129, 140, 248, 0.35); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: rgba(129, 140, 248, 0.18); border-color: var(--primary); }
+
+.hint { font-size: 11px; line-height: 1.7; color: rgba(241, 245, 249, 0.35); letter-spacing: 0.04em; }
+
+/* ---- 게임 영역 ---- */
+.stage {
+  grid-area: stage;
+  position: relative;
+  height: var(--stage-h);
+  aspect-ratio: 480 / 720;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(17, 24, 39, 0.55), rgba(8, 11, 22, 0.75)),
+    radial-gradient(120% 60% at 50% 100%, rgba(129, 140, 248, 0.12), transparent 70%);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(129, 140, 248, 0.08);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.stage.danger {
+  border-color: rgba(251, 113, 133, 0.55);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 50px rgba(251, 113, 133, 0.25);
+  animation: dangerPulse 0.8s ease-in-out infinite;
+}
+@keyframes dangerPulse { 50% { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 26px rgba(251, 113, 133, 0.12); } }
+
+#game { display: block; width: 100%; height: 100%; }
+
+.gameover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 11, 22, 0.62);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.4s;
+  cursor: default;
+}
+.gameover.show { opacity: 1; }
+.gameover-card { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.go-title { font-size: 13px; letter-spacing: 0.4em; margin-right: -0.4em; color: var(--danger); margin-bottom: 18px; }
+.go-score {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 30px rgba(129, 140, 248, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+.go-best { font-size: 13px; letter-spacing: 0.2em; color: var(--muted); margin-top: 6px; }
+.go-best span { color: var(--accent); }
+.go-new { font-size: 12px; letter-spacing: 0.35em; color: var(--accent); margin-top: 4px; }
+.gameover .btn { margin-top: 24px; }
+
+/* ---- 다음 천체 / 성장 가이드 ---- */
+.next { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+#next-canvas {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(129, 140, 248, 0.12), transparent 70%);
+  border: 1px solid var(--line);
+}
+.next-name { font-size: 13px; letter-spacing: 0.12em; }
+
+.guide { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+.guide li { display: flex; align-items: center; gap: 10px; }
+.guide canvas { width: 40px; height: 40px; flex: none; }
+.guide-label { display: flex; align-items: baseline; gap: 8px; font-size: 12px; width: 100%; }
+.guide-label .lv { color: rgba(241, 245, 249, 0.3); font-variant-numeric: tabular-nums; }
+.guide-label .nm { flex: 1; }
+.guide-label .pt { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 11px; }
+
+/* ---- 좁은 화면 (모바일) ---- */
+@media (max-width: 900px) {
+  :root { --stage-h: min(calc(100vh - 190px), calc((100vw - 32px) * 1.5)); }
+  .layout {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'brand brand' 'left right' 'stage stage';
+    padding: 12px 16px;
+    column-gap: 12px;
+    row-gap: 10px;
+  }
+  .brand { margin-bottom: 0; }
+  .brand h1 { font-size: 24px; }
+  .panel { flex-direction: row; align-items: center; gap: 14px; padding: 0; width: auto; }
+  .panel-left { justify-self: start; text-align: left; align-items: center; }
+  .panel-right { justify-self: end; }
+  .stat .value { font-size: 26px; }
+  .stat .value-sm { font-size: 16px; }
+  .hint, .evolution { display: none; }
+  .btn { padding: 8px 12px 8px 14px; font-size: 10px; }
+  .next { flex-direction: row; align-items: center; }
+  #next-canvas { width: 44px; height: 44px; }
+  .stage { justify-self: center; }
+}
